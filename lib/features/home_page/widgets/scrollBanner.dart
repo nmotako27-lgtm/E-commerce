@@ -17,29 +17,20 @@ class _PromoBannerState extends State<PromoBanner> {
       discount: '20% Off',
       subtitle: 'For Children',
       color: Color(0xFF6C5CE7),
-      imagePath: 'assets/winter_kid.png', // replace with your asset
     ),
     _BannerData(
       title: 'Summer Sale',
       discount: '30% Off',
       subtitle: 'For Everyone',
       color: Color(0xFF00B894),
-      imagePath: 'assets/summer_kid.png',
     ),
     _BannerData(
       title: 'Flash Deal',
       discount: '15% Off',
       subtitle: 'Limited Time',
       color: Color(0xFFE17055),
-      imagePath: 'assets/flash_kid.png',
     ),
   ];
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,8 +53,6 @@ class _PromoBannerState extends State<PromoBanner> {
   }
 }
 
-// ── Banner Card ──────────────────────────────────────────────────────────────
-
 class _BannerCard extends StatelessWidget {
   final _BannerData data;
   const _BannerCard({required this.data});
@@ -80,19 +69,6 @@ class _BannerCard extends StatelessWidget {
         clipBehavior: Clip.hardEdge,
         child: Stack(
           children: [
-            // ── Decorative circles ──
-            Positioned(
-              right: -20,
-              top: -20,
-              child: _Circle(size: 120, color: Colors.white),
-            ),
-            Positioned(
-              right: 40,
-              bottom: -30,
-              child: _Circle(size: 90, color: Colors.white),
-            ),
-
-            // ── Text content ──
             Padding(
               padding: const EdgeInsets.all(20),
               child: Column(
@@ -123,20 +99,6 @@ class _BannerCard extends StatelessWidget {
                     style: TextStyle(color: Colors.white, fontSize: 13),
                   ),
                 ],
-              ),
-            ),
-
-            // ── Character image ──
-            Positioned(
-              right: 12,
-              bottom: 0,
-              child: SizedBox(
-                height: 130,
-                child: Image.asset(
-                  data.imagePath,
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => const SizedBox(width: 100),
-                ),
               ),
             ),
           ],
@@ -173,29 +135,13 @@ class _PageIndicator extends StatelessWidget {
   }
 }
 
-class _Circle extends StatelessWidget {
-  final double size;
-  final Color color;
-  const _Circle({required this.size, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: color),
-    );
-  }
-}
-
 class _BannerData {
-  final String title, discount, subtitle, imagePath;
+  final String title, discount, subtitle;
   final Color color;
   const _BannerData({
     required this.title,
     required this.discount,
     required this.subtitle,
     required this.color,
-    required this.imagePath,
   });
 }
