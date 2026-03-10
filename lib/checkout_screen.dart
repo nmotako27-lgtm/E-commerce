@@ -45,7 +45,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Address Section
             _buildInfoRow(
               icon: Icons.location_on,
               title: '325 15th Eighth Avenue, New York',
@@ -53,7 +52,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               primaryColor: primaryColor,
             ),
             const SizedBox(height: 24),
-            // Time Section
+
             _buildInfoRow(
               icon: Icons.access_time_filled,
               title: '6:00 pm, Wednesday 20',
@@ -61,7 +60,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               primaryColor: primaryColor,
             ),
             const SizedBox(height: 32),
-            // Order Summary Card
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
@@ -93,7 +91,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
             ),
             const SizedBox(height: 32),
-            // Payment Methods
+          
             const Text(
               'Choose payment method',
               style: TextStyle(
@@ -119,7 +117,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               const Color(0xFFFFC107),
             ),
             const SizedBox(height: 16),
-            // Add New Payment Method
+           
             InkWell(
               onTap: () {},
               child: Row(
@@ -146,7 +144,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
             ),
             const SizedBox(height: 40),
-            // Final Checkout Button
             SizedBox(
               width: double.infinity,
               height: 56,
