@@ -10,9 +10,27 @@ class CartPage extends StatefulWidget {
 
 class _CartPageState extends State<CartPage> {
   final List<Map<String, dynamic>> cartItems = [
-    {'name': 'Watch', 'brand': 'Rolex', 'price': 40, 'image': Images.watch, 'quantity': 2},
-    {'name': 'Airpods', 'brand': 'Apple', 'price': 333, 'image': Images.airpods, 'quantity': 2},
-    {'name': 'Hoodie', 'brand': 'Puma', 'price': 50, 'image': Images.hoodie, 'quantity': 2},
+    {
+      'name': 'Watch',
+      'brand': 'Rolex',
+      'price': 40,
+      'image': Images.watch,
+      'quantity': 2,
+    },
+    {
+      'name': 'Airpods',
+      'brand': 'Apple',
+      'price': 333,
+      'image': Images.airpods,
+      'quantity': 2,
+    },
+    {
+      'name': 'Hoodie',
+      'brand': 'Puma',
+      'price': 50,
+      'image': Images.hoodie,
+      'quantity': 2,
+    },
   ];
 
   final double discount = 4;
@@ -129,7 +147,10 @@ class _CartPageState extends State<CartPage> {
                                 cartItems.removeAt(index);
                               });
                             },
-                            child: Icon(Icons.delete, color: Colors.red.shade300),
+                            child: Icon(
+                              Icons.delete,
+                              color: Colors.red.shade300,
+                            ),
                           ),
                           SizedBox(height: 8),
                           Row(
@@ -138,14 +159,17 @@ class _CartPageState extends State<CartPage> {
                                 icon: Icons.remove,
                                 onTap: () {
                                   setState(() {
-                                    if (item['quantity'] > 1) item['quantity']--;
+                                    if (item['quantity'] > 1)
+                                      item['quantity']--;
                                   });
                                 },
                               ),
                               Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 8),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                ),
                                 child: Text(
-                                  '${item['quantity'].padLeft(2, '0')}',
+                                  '${item['quantity'].toString().padLeft(2, '0')}',
                                   style: TextStyle(fontWeight: FontWeight.bold),
                                 ),
                               ),
@@ -187,9 +211,16 @@ class _CartPageState extends State<CartPage> {
                 _summaryRow('Items', '${cartItems.length}'),
                 _summaryRow('Subtotal', '\$${subtotal.toStringAsFixed(0)}'),
                 _summaryRow('Discount', '\$${discount.toStringAsFixed(0)}'),
-                _summaryRow('Delivery Charges', '\$${deliveryCharges.toStringAsFixed(0)}'),
+                _summaryRow(
+                  'Delivery Charges',
+                  '\$${deliveryCharges.toStringAsFixed(0)}',
+                ),
                 Divider(height: 24),
-                _summaryRow('Total', '\$${total.toStringAsFixed(0)}', bold: true),
+                _summaryRow(
+                  'Total',
+                  '\$${total.toStringAsFixed(0)}',
+                  bold: true,
+                ),
                 SizedBox(height: 16),
                 SizedBox(
                   width: double.infinity,
@@ -220,15 +251,15 @@ class _CartPageState extends State<CartPage> {
     );
   }
 
-  Widget _quantityButton({required IconData icon, required VoidCallback onTap}) {
+  Widget _quantityButton({
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: EdgeInsets.all(4),
-        decoration: BoxDecoration(
-          color: Colors.indigo,
-          shape: BoxShape.circle,
-        ),
+        decoration: BoxDecoration(color: Colors.indigo, shape: BoxShape.circle),
         child: Icon(icon, color: Colors.white, size: 16),
       ),
     );
