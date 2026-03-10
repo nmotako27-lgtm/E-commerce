@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:graduation_project/core/utils/colors/colors.dart';
+import 'package:graduation_project/features/cart/cart.dart';
 
 class ProductDetails extends StatefulWidget {
   final String name;
@@ -126,10 +127,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                   SizedBox(height: 16),
                   Text(
                     'Description',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   SizedBox(height: 8),
                   Text(
@@ -143,10 +141,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                   SizedBox(height: 16),
                   Text(
                     'Size',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   SizedBox(height: 8),
                   Row(
@@ -163,11 +158,13 @@ class _ProductDetailsState extends State<ProductDetails> {
                           width: 48,
                           height: 48,
                           decoration: BoxDecoration(
-                            color: isSelected ? Colors.indigo : Colors.white,
+                            color: isSelected
+                                ? AppColors.buttonColor
+                                : Colors.white,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
                               color: isSelected
-                                  ? Colors.indigo
+                                  ? AppColors.buttonColor
                                   : Colors.grey.shade300,
                             ),
                           ),
@@ -175,9 +172,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                             child: Text(
                               '$size',
                               style: TextStyle(
-                                color: isSelected
-                                    ? Colors.white
-                                    : Colors.black,
+                                color: isSelected ? Colors.white : Colors.black,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -191,9 +186,16 @@ class _ProductDetailsState extends State<ProductDetails> {
                     children: [
                       Expanded(
                         child: ElevatedButton(
-                          onPressed: () {},
+                          onPressed: () {
+                            Navigator.pushReplacement(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => CartPage(),
+                              ),
+                            );
+                          },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.indigo,
+                            backgroundColor: AppColors.buttonColor,
                             padding: EdgeInsets.symmetric(vertical: 16),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(32),
