@@ -86,12 +86,7 @@ class GetOrderList extends StatelessWidget {
                             child: ElevatedButton(
                               onPressed: () {},
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: Color.fromARGB(
-                                  255,
-                                  115,
-                                  96,
-                                  237,
-                                ),
+                                backgroundColor: Color.fromARGB(255,115,96,237),
                                 foregroundColor: Colors.white,
                               ),
                               child: Text("Track Order"),

@@ -9,10 +9,14 @@ class OrderHistory extends StatelessWidget {
     return DefaultTabController(
       length: 3,
       child: Scaffold(
-        appBar:  AppBar(
-          title: Text("Orders", style: TextStyle(fontWeight: FontWeight.w500),),
+        appBar: AppBar(
+          title: Text("Orders", style: TextStyle(fontWeight: FontWeight.w500)),
           centerTitle: true,
-          leading: IconButton(onPressed: (){}, icon: Icon(Icons.arrow_back)
+          leading: IconButton(
+            onPressed: () {
+              Navigator.pop(context);
+            },
+            icon: Icon(Icons.arrow_back),
           ),
           bottom: TabBar(
             dividerColor: Colors.transparent,
@@ -26,16 +30,28 @@ class OrderHistory extends StatelessWidget {
             splashFactory: InkRipple.splashFactory,
             padding: EdgeInsets.symmetric(vertical: 15),
             tabs: [
-              Text("Active", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),),
-              Text("Completed", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),),
-              Text("Cancel", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),),
-          ]),
+              Text(
+                "Active",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              Text(
+                "Completed",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              Text(
+                "Cancel",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
         ),
-        body: TabBarView(children: [
-          GetOrderList(status: "active"),
-          GetOrderList(status: "completed"),
-          GetOrderList(status: "cancel"),
-        ])
+        body: TabBarView(
+          children: [
+            GetOrderList(status: "active"),
+            GetOrderList(status: "completed"),
+            GetOrderList(status: "cancel"),
+          ],
+        ),
       ),
     );
   }
