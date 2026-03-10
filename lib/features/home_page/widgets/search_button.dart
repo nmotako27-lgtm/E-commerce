@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:graduation_project/core/utils/colors/colors.dart';
 
-class searchButton extends StatelessWidget {
-  const searchButton({
-    super.key,
-  });
+class SearchButton extends StatelessWidget {
+  const SearchButton({super.key});
 
   @override
   Widget build(BuildContext context) {
     return TextButton(
-      onPressed: () {},
+      onPressed: () {
+        // Navigator.of(context).push(searchpage),
+      },
       child: Container(
         padding: EdgeInsets.only(left: 10),
         decoration: BoxDecoration(

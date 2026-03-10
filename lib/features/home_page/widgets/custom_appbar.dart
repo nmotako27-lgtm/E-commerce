@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-class customAppBar extends StatelessWidget {
-  const customAppBar({super.key});
+class CustomAppBar extends StatelessWidget {
+  const CustomAppBar({super.key});
 
   @override
   Widget build(BuildContext context) {
