@@ -145,7 +145,7 @@ class _CartPageState extends State<CartPage> {
                               Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 8),
                                 child: Text(
-                                  '${item['quantity'].toString().padLeft(2, '0')}',
+                                  '${item['quantity'].padLeft(2, '0')}',
                                   style: TextStyle(fontWeight: FontWeight.bold),
                                 ),
                               ),
