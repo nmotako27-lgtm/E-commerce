@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:graduation_project/core/utils/colors/colors.dart';
-import 'package:graduation_project/features/cart/cart.dart';
+import 'package:ecommerce_app/core/utils/colors/colors.dart';
+import 'package:ecommerce_app/core/models/product_model.dart';
+import 'package:ecommerce_app/core/providers/app_provider.dart';
+import 'package:ecommerce_app/features/cart/cart.dart';
+import 'package:provider/provider.dart';
 
 class ProductDetails extends StatefulWidget {
   final String name;
@@ -40,12 +43,19 @@ class _ProductDetailsState extends State<ProductDetails> {
                     bottomLeft: Radius.circular(32),
                     bottomRight: Radius.circular(32),
                   ),
-                  child: Image.asset(
-                    widget.image,
-                    width: double.infinity,
-                    height: double.infinity,
-                    fit: BoxFit.cover,
-                  ),
+                  child: widget.image.startsWith('http')
+                      ? Image.network(
+                          widget.image,
+                          width: double.infinity,
+                          height: double.infinity,
+                          fit: BoxFit.cover,
+                        )
+                      : Image.asset(
+                          widget.image,
+                          width: double.infinity,
+                          height: double.infinity,
+                          fit: BoxFit.cover,
+                        ),
                 ),
                 Positioned(
                   top: 48,
@@ -187,10 +197,23 @@ class _ProductDetailsState extends State<ProductDetails> {
                       Expanded(
                         child: ElevatedButton(
                           onPressed: () {
-                            Navigator.pushReplacement(
+                            final product = Product(
+                              name: widget.name,
+                              brand: 'Brand',
+                              price: double.parse(
+                                widget.price.replaceAll('\$', ''),
+                              ),
+                              image: widget.image,
+                              gender: 'Unisex',
+                            );
+                            Provider.of<AppProvider>(
+                              context,
+                              listen: false,
+                            ).addToCart(product);
+                            Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => CartPage(),
+                                builder: (context) => const CartPage(),
                               ),
                             );
                           },
@@ -212,15 +235,39 @@ class _ProductDetailsState extends State<ProductDetails> {
                         ),
                       ),
                       SizedBox(width: 16),
-                      Container(
-                        padding: EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: Colors.grey.shade300),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Icon(
-                          Icons.shopping_bag_outlined,
-                          color: AppColors.heartFrame,
+                      GestureDetector(
+                        onTap: () {
+                          final product = Product(
+                            name: widget.name,
+                            brand: 'Brand',
+                            price: double.parse(
+                              widget.price.replaceAll('\$', ''),
+                            ),
+                            image: widget.image,
+                            gender: 'Unisex',
+                          );
+                          Provider.of<AppProvider>(
+                            context,
+                            listen: false,
+                          ).addToCart(product);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text("${product.name} added to cart"),
+                              duration: const Duration(seconds: 1),
+                              backgroundColor: const Color(0xFF6055D8),
+                            ),
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            border: Border.all(color: Colors.grey.shade300),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            Icons.shopping_bag_outlined,
+                            color: AppColors.heartFrame,
+                          ),
                         ),
                       ),
                     ],

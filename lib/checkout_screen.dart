@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:ecommerce_app/core/providers/app_provider.dart';
+import 'package:ecommerce_app/core/services/order_service.dart';
+import 'package:ecommerce_app/widgets/bottom_nav_bar.dart';
 
 class CheckoutScreen extends StatefulWidget {
   const CheckoutScreen({super.key});
@@ -9,11 +13,15 @@ class CheckoutScreen extends StatefulWidget {
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
   String selectedPayment = 'Credit Card';
+  bool _isProcessing = false;
+  final OrderService _orderService = OrderService();
 
   @override
   Widget build(BuildContext context) {
     const primaryColor = Color(0xFF6055D8);
     const cardBgColor = Color(0xFFF8F7F7);
+    final appProvider = Provider.of<AppProvider>(context);
+    final cartItems = appProvider.cartItems;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -56,7 +64,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             _buildInfoRow(
               icon: Icons.access_time_filled,
               title: '6:00 pm, Wednesday 20',
-              subtitle: '',
+              subtitle: 'Scheduled delivery time',
               primaryColor: primaryColor,
             ),
             const SizedBox(height: 32),
@@ -78,20 +86,27 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  _buildSummaryRow('Items', '3'),
-                  _buildSummaryRow('Subtotal', '\$423'),
-                  _buildSummaryRow('Discount', '\$4'),
-                  _buildSummaryRow('Delivery Charges', '\$2'),
+                  _buildSummaryRow('Items', '${cartItems.length}'),
+                  _buildSummaryRow(
+                    'Subtotal',
+                    '\$${appProvider.totalAmount.toStringAsFixed(2)}',
+                  ),
+                  _buildSummaryRow('Discount', '\$4.00'),
+                  _buildSummaryRow('Delivery Charges', '\$2.00'),
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 12),
                     child: Divider(color: Color(0xFFD9D9D9)),
                   ),
-                  _buildSummaryRow('Total', '\$423', isTotal: true),
+                  _buildSummaryRow(
+                    'Total',
+                    '\$${(appProvider.totalAmount - 4 + 2).toStringAsFixed(2)}',
+                    isTotal: true,
+                  ),
                 ],
               ),
             ),
             const SizedBox(height: 32),
-          
+
             const Text(
               'Choose payment method',
               style: TextStyle(
@@ -117,38 +132,56 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               const Color(0xFFFFC107),
             ),
             const SizedBox(height: 16),
-           
-            InkWell(
-              onTap: () {},
-              child: Row(
-                children: [
-                  const Text(
-                    'Add new payment method',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black,
-                    ),
-                  ),
-                  const Spacer(),
-                  Container(
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      color: primaryColor.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: const Icon(Icons.add, color: primaryColor, size: 16),
-                  ),
-                ],
-              ),
-            ),
             const SizedBox(height: 40),
             SizedBox(
               width: double.infinity,
               height: 56,
               child: ElevatedButton(
-                onPressed: () {},
+                onPressed: _isProcessing || cartItems.isEmpty
+                    ? null
+                    : () async {
+                        setState(() => _isProcessing = true);
+                        try {
+                          // Save each item as an order for simplicity in this demo
+                          for (var item in cartItems) {
+                            await _orderService.placeOrder(
+                              productName: item.product.name,
+                              brand: item.product.brand,
+                              price: item.product.price.toString(),
+                              imageUrl: item.product.image,
+                            );
+                          }
+
+                          appProvider.clearCart();
+
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("Order placed successfully!"),
+                                backgroundColor: Colors.green,
+                              ),
+                            );
+                            Navigator.pushAndRemoveUntil(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const CustomBottomNavBar(),
+                              ),
+                              (route) => false,
+                            );
+                          }
+                        } catch (e) {
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text("Failed to place order: $e"),
+                              ),
+                            );
+                          }
+                        } finally {
+                          if (mounted) setState(() => _isProcessing = false);
+                        }
+                      },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: primaryColor,
                   foregroundColor: Colors.white,
@@ -157,10 +190,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   ),
                   elevation: 0,
                 ),
-                child: const Text(
-                  'Check Out',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
+                child: _isProcessing
+                    ? const CircularProgressIndicator(color: Colors.white)
+                    : const Text(
+                        'Check Out',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
               ),
             ),
             const SizedBox(height: 20),

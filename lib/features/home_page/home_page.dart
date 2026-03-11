@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:graduation_project/features/home_page/widgets/custom_appbar.dart';
-import 'package:graduation_project/features/home_page/widgets/featured_list.dart';
-import 'package:graduation_project/features/home_page/widgets/popular_list.dart';
-import 'package:graduation_project/features/home_page/widgets/scroll_banner.dart';
-import 'package:graduation_project/features/home_page/widgets/search_button.dart';
+import 'package:ecommerce_app/features/home_page/widgets/custom_appbar.dart';
+import 'package:ecommerce_app/features/home_page/widgets/featured_list.dart';
+import 'package:ecommerce_app/features/home_page/widgets/popular_list.dart';
+import 'package:ecommerce_app/features/home_page/widgets/scroll_banner.dart';
+import 'package:ecommerce_app/features/home_page/widgets/search_button.dart';
+import 'package:ecommerce_app/features/products/products.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -28,12 +29,19 @@ class HomePage extends StatelessWidget {
                 children: [
                   Text(
                     'Featured',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 20,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 20),
                   ),
-                  TextButton(onPressed: () {}, child: Text('See All')),
+                  TextButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const Products(),
+                        ),
+                      );
+                    },
+                    child: const Text('See All'),
+                  ),
                 ],
               ),
             ),
@@ -45,12 +53,19 @@ class HomePage extends StatelessWidget {
                 children: [
                   Text(
                     'Most Popular',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 20,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 20),
                   ),
-                  TextButton(onPressed: () {}, child: Text('See All')),
+                  TextButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const Products(),
+                        ),
+                      );
+                    },
+                    child: const Text('See All'),
+                  ),
                 ],
               ),
             ),

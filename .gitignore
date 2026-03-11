@@ -43,3 +43,13 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Secrets and sensitive files
+.env*
+google-services.json
+ios/Runner/GoogleService-Info.plist
+*.txt
+*.txtdget/
+analysis_output.txt
+analysis_output_final.txt
+run_output.txt

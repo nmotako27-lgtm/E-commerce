@@ -1,4 +1,9 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:ecommerce_app/core/providers/app_provider.dart';
+import 'package:ecommerce_app/widgets/bottom_nav_bar.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -13,6 +18,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _passwordController = TextEditingController();
   final _passwordAgainController = TextEditingController();
   bool _obscurePassword = true;
+  bool _isLoading = false;
+  String? _profileImagePath; // Mock for now
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +66,50 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
               ),
               const SizedBox(height: 32),
+              // Profile Photo Selection
+              GestureDetector(
+                onTap: () {
+                  setState(() {
+                    _profileImagePath =
+                        "https://www.w3schools.com/howto/img_avatar.png";
+                  });
+                },
+                child: Stack(
+                  children: [
+                    CircleAvatar(
+                      radius: 50,
+                      backgroundColor: const Color(0xFFF8F7F7),
+                      backgroundImage: _profileImagePath != null
+                          ? NetworkImage(_profileImagePath!)
+                          : null,
+                      child: _profileImagePath == null
+                          ? const Icon(
+                              Icons.person_outline,
+                              size: 50,
+                              color: Color(0xFF9E9E9E),
+                            )
+                          : null,
+                    ),
+                    Positioned(
+                      bottom: 0,
+                      right: 0,
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: const BoxDecoration(
+                          color: Color(0xFF6055D8),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.camera_alt,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 32),
               // Name Input
               _buildTextField(
                 _nameController,
@@ -80,7 +131,106 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 width: double.infinity,
                 height: 56,
                 child: ElevatedButton(
-                  onPressed: () {},
+                  onPressed: _isLoading
+                      ? null
+                      : () async {
+                          if (_nameController.text.isEmpty ||
+                              _emailController.text.isEmpty ||
+                              _passwordController.text.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  "Please fill in all required fields",
+                                ),
+                              ),
+                            );
+                            return;
+                          }
+                          if (_passwordController.text !=
+                              _passwordAgainController.text) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("Passwords do not match"),
+                              ),
+                            );
+                            return;
+                          }
+
+                          setState(() {
+                            _isLoading = true;
+                          });
+
+                          try {
+                            // 1. Create User in Firebase Auth
+                            final UserCredential userCredential =
+                                await FirebaseAuth.instance
+                                    .createUserWithEmailAndPassword(
+                                      email: _emailController.text.trim(),
+                                      password: _passwordController.text.trim(),
+                                    );
+
+                            final String uid = userCredential.user!.uid;
+
+                            // 2. Save Additional Info to Firestore
+                            await FirebaseFirestore.instance
+                                .collection('users')
+                                .doc(uid)
+                                .set({
+                                  'uid': uid,
+                                  'name': _nameController.text.trim(),
+                                  'email': _emailController.text.trim(),
+                                  'photoUrl':
+                                      _profileImagePath ??
+                                      "https://www.w3schools.com/howto/img_avatar.png",
+                                  'createdAt': FieldValue.serverTimestamp(),
+                                });
+
+                            // 3. Update local Provider State
+                            if (mounted) {
+                              final appProvider = Provider.of<AppProvider>(
+                                context,
+                                listen: false,
+                              );
+                              appProvider.updateProfile(
+                                name: _nameController.text.trim(),
+                                email: _emailController.text.trim(),
+                                photo:
+                                    _profileImagePath ??
+                                    "https://www.w3schools.com/howto/img_avatar.png",
+                              );
+
+                              Navigator.pushReplacement(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      const CustomBottomNavBar(),
+                                ),
+                              );
+                            }
+                          } on FirebaseAuthException catch (e) {
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(e.message ?? "Sign up failed"),
+                                ),
+                              );
+                            }
+                          } catch (e) {
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text("An error occurred: $e"),
+                                ),
+                              );
+                            }
+                          } finally {
+                            if (mounted) {
+                              setState(() {
+                                _isLoading = false;
+                              });
+                            }
+                          }
+                        },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF6055D8),
                     foregroundColor: Colors.white,
@@ -89,10 +239,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     elevation: 0,
                   ),
-                  child: const Text(
-                    'Sign Up',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
+                  child: _isLoading
+                      ? const Center(
+                          child: CircularProgressIndicator(color: Colors.white),
+                        )
+                      : const Text(
+                          'Sign Up',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                 ),
               ),
               const SizedBox(height: 24),

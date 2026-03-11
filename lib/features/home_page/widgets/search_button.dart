@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:graduation_project/core/utils/colors/colors.dart';
+import 'package:ecommerce_app/core/utils/colors/colors.dart';
 
 class SearchButton extends StatelessWidget {
   const SearchButton({super.key});
