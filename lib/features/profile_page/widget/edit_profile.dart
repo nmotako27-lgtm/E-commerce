@@ -1,5 +1,9 @@
+import 'dart:io';
+import 'package:ecommerce_app/core/services/supabase_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:ecommerce_app/core/providers/app_provider.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -15,6 +19,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   late TextEditingController _nameController;
   late TextEditingController _emailController;
   String? _profileImageUrl;
+  XFile? _selectedImage;
   bool _isLoading = false;
 
   @override
@@ -38,22 +43,38 @@ class _EditProfilePageState extends State<EditProfilePage> {
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user != null) {
-        // 1. Update Firestore
+        String finalPhotoUrl = _profileImageUrl ?? "";
+
+        // 1. Upload new image if selected
+        if (_selectedImage != null) {
+          final supabase = SupabaseService();
+          final bytes = await _selectedImage!.readAsBytes();
+          final uploadedUrl = await supabase.uploadAvatar(bytes, user.uid);
+          if (uploadedUrl != null) {
+            finalPhotoUrl = uploadedUrl;
+          }
+        }
+
+        // 2. Update Firebase Auth
+        await user.updateDisplayName(_nameController.text.trim());
+        await user.updatePhotoURL(finalPhotoUrl);
+
+        // 3. Update Firestore
         await FirebaseFirestore.instance
             .collection('users')
             .doc(user.uid)
             .update({
-              'name': _nameController.text.trim(),
-              'email': _emailController.text.trim(),
-              'photoUrl': _profileImageUrl,
-            });
+          'name': _nameController.text.trim(),
+          'email': _emailController.text.trim(),
+          'photoUrl': finalPhotoUrl,
+        });
 
-        // 2. Update Provider
+        // 4. Update Provider
         if (mounted) {
           Provider.of<AppProvider>(context, listen: false).updateProfile(
             name: _nameController.text.trim(),
             email: _emailController.text.trim(),
-            photo: _profileImageUrl,
+            photo: finalPhotoUrl,
           );
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Profile updated successfully!')),
@@ -86,34 +107,51 @@ class _EditProfilePageState extends State<EditProfilePage> {
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
-            Stack(
-              children: [
-                CircleAvatar(
-                  radius: 60,
-                  backgroundImage: _profileImageUrl != null
-                      ? NetworkImage(_profileImageUrl!)
-                      : null,
-                  child: _profileImageUrl == null
-                      ? const Icon(Icons.person, size: 60)
-                      : null,
-                ),
-                Positioned(
-                  bottom: 0,
-                  right: 0,
-                  child: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF6055D8),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.camera_alt,
-                      color: Colors.white,
-                      size: 20,
+            GestureDetector(
+              onTap: () async {
+                final picker = ImagePicker();
+                final XFile? image =
+                    await picker.pickImage(source: ImageSource.gallery);
+                if (image != null) {
+                  setState(() {
+                    _selectedImage = image;
+                  });
+                }
+              },
+              child: Stack(
+                children: [
+                  CircleAvatar(
+                    radius: 60,
+                    backgroundImage: _selectedImage != null
+                        ? (kIsWeb
+                            ? NetworkImage(_selectedImage!.path)
+                            : FileImage(File(_selectedImage!.path))
+                                as ImageProvider)
+                        : (_profileImageUrl != null
+                            ? NetworkImage(_profileImageUrl!)
+                            : null),
+                    child: _selectedImage == null && _profileImageUrl == null
+                        ? const Icon(Icons.person, size: 60)
+                        : null,
+                  ),
+                  Positioned(
+                    bottom: 0,
+                    right: 0,
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF6055D8),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.camera_alt,
+                        color: Colors.white,
+                        size: 20,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
             const SizedBox(height: 32),
             _buildTextField(_nameController, "Full Name", Icons.person_outline),

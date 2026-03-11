@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ecommerce_app/core/models/product_model.dart';
+import 'package:ecommerce_app/core/data/fake_products.dart' as fake;
 
 class ProductService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -7,85 +8,46 @@ class ProductService {
   Stream<List<Product>> getProducts() {
     return _firestore
         .collection('products')
-        .orderBy('createdAt', descending: true)
         .snapshots()
         .map((snapshot) {
-      return snapshot.docs.map((doc) {
-        final data = doc.data();
-        return Product(
-          name: data['name'] ?? '',
-          brand: data['brand'] ?? 'Unknown',
-          price: (data['price'] ?? 0).toDouble(),
-          image: data['image'] ?? '',
-          gender: data['gender'] ?? 'Unisex',
-        );
-      }).toList();
+      try {
+        return snapshot.docs.map((doc) {
+          try {
+            return Product.fromMap(doc.data());
+          } catch (e) {
+            print("Error parsing product document ${doc.id}: $e");
+            // Return a "dummy" or null and filter it out
+            return null;
+          }
+        }).where((p) => p != null).cast<Product>().toList();
+      } catch (e) {
+        print("Error in getProducts map: $e");
+        return [];
+      }
     });
   }
 
   Future<void> addProduct(Product product) async {
-    await _firestore.collection('products').add({
-      'name': product.name,
-      'brand': product.brand,
-      'price': product.price,
-      'image': product.image,
-      'gender': product.gender,
-      'createdAt': FieldValue.serverTimestamp(),
-    });
+    final data = product.toMap();
+    data['createdAt'] = FieldValue.serverTimestamp();
+    await _firestore.collection('products').add(data);
   }
 
   Future<void> seedProducts() async {
-    final querySnapshot =
-        await _firestore.collection('products').limit(1).get();
-    if (querySnapshot.docs.isEmpty) {
-      final initialProducts = [
-        {
-          'name': 'Watch',
-          'price': 40,
-          'image': 'assets/watch.png',
-          'brand': 'Rolex',
-          'gender': 'Unisex',
-        },
-        {
-          'name': 'Nike Shoes',
-          'price': 430,
-          'image': 'assets/nike.png',
-          'brand': 'Nike',
-          'gender': 'Men',
-        },
-        {
-          'name': 'LG TV',
-          'price': 330,
-          'image': 'assets/tv.png',
-          'brand': 'LG',
-          'gender': 'Unisex',
-        },
-        {
-          'name': 'Airpods',
-          'price': 333,
-          'image': 'assets/airpods.png',
-          'brand': 'Apple',
-          'gender': 'Unisex',
-        },
-        {
-          'name': 'Jacket',
-          'price': 50,
-          'image': 'assets/jacket.png',
-          'brand': 'Zara',
-          'gender': 'Women',
-        },
-        {
-          'name': 'Hoodie',
-          'price': 400,
-          'image': 'assets/hoodie.png',
-          'brand': 'Adidas',
-          'gender': 'Unisex',
-        },
-      ];
-
-      for (var product in initialProducts) {
-        await _firestore.collection('products').add(product);
+    try {
+      final querySnapshot =
+          await _firestore.collection('products').limit(1).get();
+      if (querySnapshot.docs.isEmpty) {
+        print("Seeding products to Firestore...");
+        for (var product in fake.products) {
+          final data = product.toMap();
+          data['createdAt'] = FieldValue.serverTimestamp();
+          await _firestore.collection('products').add(data);
+        }
+        print("Seeding completed successfully.");
       }
+    } catch (e) {
+      print("Error seeding products: $e");
     }
   }
 }

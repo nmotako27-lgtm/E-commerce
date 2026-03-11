@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ecommerce_app/core/providers/app_provider.dart';
 import 'package:provider/provider.dart';
+import 'package:ecommerce_app/widgets/custom_image_widget.dart';
 import '../../checkout_screen.dart';
 
 class CartPage extends StatefulWidget {
@@ -57,27 +58,12 @@ class _CartPageState extends State<CartPage> {
                           children: [
                             ClipRRect(
                               borderRadius: BorderRadius.circular(12),
-                              child: item.product.image.startsWith('http')
-                                  ? Image.network(
-                                      item.product.image,
-                                      width: 80,
-                                      height: 80,
-                                      fit: BoxFit.cover,
-                                      errorBuilder:
-                                          (context, error, stackTrace) =>
-                                              const Icon(Icons.broken_image,
-                                                  size: 40),
-                                    )
-                                  : Image.asset(
-                                      item.product.image,
-                                      width: 80,
-                                      height: 80,
-                                      fit: BoxFit.cover,
-                                      errorBuilder:
-                                          (context, error, stackTrace) =>
-                                              const Icon(Icons.image_outlined,
-                                                  size: 40),
-                                    ),
+                              child: CustomImage(
+                                imagePath: item.product.image,
+                                width: 80,
+                                height: 80,
+                                fit: BoxFit.cover,
+                              ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(

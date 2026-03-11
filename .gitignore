@@ -49,7 +49,6 @@ app.*.map.json
 google-services.json
 ios/Runner/GoogleService-Info.plist
 *.txt
-*.txtdget/
 analysis_output.txt
 analysis_output_final.txt
 run_output.txt

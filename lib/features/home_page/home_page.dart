@@ -1,3 +1,4 @@
+import 'package:ecommerce_app/core/utils/localization.dart';
 import 'package:flutter/material.dart';
 import 'package:ecommerce_app/features/home_page/widgets/custom_appbar.dart';
 import 'package:ecommerce_app/features/home_page/widgets/featured_list.dart';
@@ -28,8 +29,8 @@ class HomePage extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Featured',
-                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 20),
+                    S.of(context, 'featured'),
+                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 20),
                   ),
                   TextButton(
                     onPressed: () {
@@ -52,8 +53,8 @@ class HomePage extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Most Popular',
-                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 20),
+                    S.of(context, 'most_popular'),
+                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 20),
                   ),
                   TextButton(
                     onPressed: () {
@@ -64,7 +65,7 @@ class HomePage extends StatelessWidget {
                         ),
                       );
                     },
-                    child: const Text('See All'),
+                    child: Text(S.of(context, 'see_all')),
                   ),
                 ],
               ),

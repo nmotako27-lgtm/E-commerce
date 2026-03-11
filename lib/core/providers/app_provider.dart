@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:ecommerce_app/core/services/supabase_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:ecommerce_app/core/models/product_model.dart';
 
@@ -11,24 +13,66 @@ class CartListItem {
 }
 
 class AppProvider with ChangeNotifier {
-  // User Profile State
-  String _userName = "Youstina Sameh";
-  String _userEmail = "youstinasameh24@gmail.com";
-  String _userPhoto =
+  // Locale State
+  Locale _locale = const Locale('en');
+  Locale get locale => _locale;
+
+  void setLocale(Locale locale) {
+    _locale = locale;
+    notifyListeners();
+  }
+
+  // User Profile State (Dynamic from Firebase)
+  User? get _currentUser => FirebaseAuth.instance.currentUser;
+
+  String get userName => _currentUser?.displayName ?? "Guest User";
+  String get userEmail => _currentUser?.email ?? "guest@example.com";
+  String get userPhoto => _currentUser?.photoURL ??
       "https://www.shutterstock.com/image-photo/beauty-charisma-head-shot-portrait-600nw-2647728057.jpg";
 
   AppProvider() {
     _loadCartFromFirestore();
   }
 
-  String get userName => _userName;
-  String get userEmail => _userEmail;
-  String get userPhoto => _userPhoto;
+  void updateProfile({String? name, String? email, String? photo}) async {
+    final user = _currentUser;
+    if (user != null) {
+      if (name != null) await user.updateDisplayName(name);
+      if (photo != null) await user.updatePhotoURL(photo);
+      // Email update is more complex (requires verification), skipping for now
+      notifyListeners();
+    }
+  }
 
-  void updateProfile({String? name, String? email, String? photo}) {
-    if (name != null) _userName = name;
-    if (email != null) _userEmail = email;
-    if (photo != null) _userPhoto = photo;
+  Future<void> signOut() async {
+    await FirebaseAuth.instance.signOut();
+    notifyListeners();
+  }
+
+  Future<void> updateProfilePhoto(XFile image) async {
+    final user = _currentUser;
+    if (user != null) {
+      try {
+        final bytes = await image.readAsBytes();
+        final supabase = SupabaseService();
+        final photoUrl = await supabase.uploadAvatar(bytes, user.uid);
+        if (photoUrl != null) {
+          await user.updatePhotoURL(photoUrl);
+          notifyListeners();
+        }
+      } catch (e) {
+        debugPrint("Error updating profile photo: $e");
+        rethrow;
+      }
+    }
+  }
+
+  // Navigation State
+  int _navIndex = 0;
+  int get navIndex => _navIndex;
+
+  void setNavIndex(int index) {
+    _navIndex = index;
     notifyListeners();
   }
 

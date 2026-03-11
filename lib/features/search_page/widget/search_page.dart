@@ -1,3 +1,4 @@
+import 'package:ecommerce_app/core/utils/localization.dart';
 import 'package:ecommerce_app/features/filter_page/widget/filter_page.dart';
 import 'package:flutter/material.dart';
 import 'package:ecommerce_app/core/data/fake_products.dart';
@@ -6,6 +7,7 @@ import 'package:anim_search_bar/anim_search_bar.dart';
 import 'package:ecommerce_app/core/providers/app_provider.dart';
 import 'package:ecommerce_app/core/services/product_service.dart';
 import 'package:ecommerce_app/features/product_details/product_details.dart';
+import 'package:ecommerce_app/widgets/custom_image_widget.dart';
 import 'package:provider/provider.dart';
 
 class SearchScreen extends StatefulWidget {
@@ -136,7 +138,19 @@ class _SearchScreenState extends State<SearchScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError) {
-            return Center(child: Text('Error: ${snapshot.error}'));
+            debugPrint('Search Stream Error: ${snapshot.error}');
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.error_outline, color: Colors.orange, size: 48),
+                  const SizedBox(height: 16),
+                  const Text('Error loading products'),
+                  Text('${snapshot.error}',
+                      style: const TextStyle(color: Colors.grey, fontSize: 10)),
+                ],
+              ),
+            );
           }
 
           allProducts = snapshot.data ?? [];
@@ -159,7 +173,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         ),
                       ),
                     Text(
-                      "${filteredProducts.length} Results Found",
+                      "${filteredProducts.length} ${S.of(context, 'results_found')}",
                       style: const TextStyle(
                         color: Color.fromARGB(255, 115, 96, 237),
                         fontWeight: FontWeight.bold,
@@ -200,27 +214,12 @@ class _SearchScreenState extends State<SearchScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            product.image.startsWith('http')
-                                ? Image.network(
-                                    product.image,
-                                    height: 145,
-                                    width: 140,
-                                    fit: BoxFit.cover,
-                                    errorBuilder:
-                                        (context, error, stackTrace) =>
-                                            const Icon(Icons.broken_image,
-                                                size: 145),
-                                  )
-                                : Image.asset(
-                                    product.image,
-                                    height: 145,
-                                    width: 140,
-                                    fit: BoxFit.cover,
-                                    errorBuilder:
-                                        (context, error, stackTrace) =>
-                                            const Icon(Icons.broken_image,
-                                                size: 145),
-                                  ),
+                            CustomImage(
+                              imagePath: product.image,
+                              height: 145,
+                              width: 140,
+                              fit: BoxFit.cover,
+                            ),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceAround,
                               children: [
@@ -246,7 +245,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         content: Text(
-                                          "${product.name} added to cart",
+                                          "${product.name} ${S.of(context, 'add_to_cart')}",
                                         ),
                                         duration: const Duration(seconds: 1),
                                         backgroundColor: const Color(0xFF6055D8),

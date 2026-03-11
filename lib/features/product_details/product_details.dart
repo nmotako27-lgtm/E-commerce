@@ -3,6 +3,7 @@ import 'package:ecommerce_app/core/utils/colors/colors.dart';
 import 'package:ecommerce_app/core/models/product_model.dart';
 import 'package:ecommerce_app/core/providers/app_provider.dart';
 import 'package:ecommerce_app/features/cart/cart.dart';
+import 'package:ecommerce_app/widgets/custom_image_widget.dart';
 import 'package:provider/provider.dart';
 
 class ProductDetails extends StatefulWidget {
@@ -43,19 +44,12 @@ class _ProductDetailsState extends State<ProductDetails> {
                     bottomLeft: Radius.circular(32),
                     bottomRight: Radius.circular(32),
                   ),
-                  child: widget.image.startsWith('http')
-                      ? Image.network(
-                          widget.image,
-                          width: double.infinity,
-                          height: double.infinity,
-                          fit: BoxFit.cover,
-                        )
-                      : Image.asset(
-                          widget.image,
-                          width: double.infinity,
-                          height: double.infinity,
-                          fit: BoxFit.cover,
-                        ),
+                  child: CustomImage(
+                    imagePath: widget.image,
+                    width: double.infinity,
+                    height: double.infinity,
+                    fit: BoxFit.cover,
+                  ),
                 ),
                 Positioned(
                   top: 48,

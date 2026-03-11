@@ -1,3 +1,4 @@
+import 'package:ecommerce_app/core/utils/localization.dart';
 import 'package:flutter/material.dart';
 import 'package:ecommerce_app/core/utils/colors/colors.dart';
 
@@ -11,7 +12,7 @@ class SearchButton extends StatelessWidget {
         // Navigator.of(context).push(searchpage),
       },
       child: Container(
-        padding: EdgeInsets.only(left: 10),
+        padding: const EdgeInsets.only(left: 10),
         decoration: BoxDecoration(
           color: AppColors.searchBarColor,
           borderRadius: BorderRadius.circular(20),
@@ -19,9 +20,9 @@ class SearchButton extends StatelessWidget {
         height: 50,
         child: Row(
           children: [
-            Icon(Icons.search),
-            SizedBox(width: 10),
-            Text('Search here'),
+            const Icon(Icons.search),
+            const SizedBox(width: 10),
+            Text(S.of(context, 'search')),
           ],
         ),
       ),

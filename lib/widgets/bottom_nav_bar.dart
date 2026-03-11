@@ -1,4 +1,7 @@
+import 'package:ecommerce_app/core/providers/app_provider.dart';
+import 'package:ecommerce_app/core/utils/localization.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:ecommerce_app/features/home_page/home_page.dart';
 import 'package:ecommerce_app/features/profile_page/widget/profile_page.dart';
 import 'package:ecommerce_app/features/search_page/widget/search_page.dart';
@@ -14,7 +17,6 @@ class CustomBottomNavBar extends StatefulWidget {
 }
 
 class _CustomBottomNavBarState extends State<CustomBottomNavBar> {
-  int _currentIndex = 0;
   final List<Widget> _pages = [
     const HomePage(),
     const SearchScreen(),
@@ -23,47 +25,47 @@ class _CustomBottomNavBarState extends State<CustomBottomNavBar> {
     const CartPage(),
     const ProfilePage(),
   ];
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: _pages[_currentIndex],
+    final appProvider = Provider.of<AppProvider>(context);
 
+    return Scaffold(
+      body: _pages[appProvider.navIndex],
       bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
+        currentIndex: appProvider.navIndex,
         selectedFontSize: 18,
         type: BottomNavigationBarType.fixed,
         iconSize: 30,
         showSelectedLabels: false,
         showUnselectedLabels: false,
         onTap: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
+          appProvider.setNavIndex(index);
         },
         items: [
-          const BottomNavigationBarItem(
-            icon: Icon(Icons.home_rounded),
-            label: "Home",
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.home_rounded),
+            label: S.of(context, 'home'),
           ),
-          const BottomNavigationBarItem(
-            icon: Icon(Icons.search_rounded),
-            label: "Search",
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.search_rounded),
+            label: S.of(context, 'search'),
           ),
-          const BottomNavigationBarItem(
-            icon: Icon(Icons.grid_view_rounded),
-            label: "Products",
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.grid_view_rounded),
+            label: S.of(context, 'products'),
           ),
-          const BottomNavigationBarItem(
-            icon: Icon(Icons.add_circle_outline_rounded),
-            label: "Sell",
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.add_circle_outline_rounded),
+            label: S.of(context, 'sell_product'),
           ),
-          const BottomNavigationBarItem(
-            icon: Icon(Icons.shopping_bag_rounded),
-            label: "Cart",
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.shopping_bag_rounded),
+            label: S.of(context, 'cart'),
           ),
-          const BottomNavigationBarItem(
-            icon: Icon(Icons.person_rounded),
-            label: "Profile",
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.person_rounded),
+            label: S.of(context, 'profile'),
           ),
         ],
       ),

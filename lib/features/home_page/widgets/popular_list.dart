@@ -3,6 +3,7 @@ import 'package:ecommerce_app/core/models/product_model.dart';
 import 'package:ecommerce_app/core/services/product_service.dart';
 import 'package:ecommerce_app/core/utils/colors/colors.dart';
 import 'package:ecommerce_app/features/product_details/product_details.dart';
+import 'package:ecommerce_app/widgets/custom_image_widget.dart';
 
 class PopularList extends StatefulWidget {
   const PopularList({super.key});
@@ -26,7 +27,17 @@ class _PopularListState extends State<PopularList> {
             return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError) {
-            return Center(child: Text('Error: ${snapshot.error}'));
+            debugPrint('Product Stream Error: ${snapshot.error}');
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.error_outline, color: Colors.orange),
+                  Text('Could not load products',
+                      style: TextStyle(color: Colors.grey[600], fontSize: 12)),
+                ],
+              ),
+            );
           }
 
           final products = snapshot.data ?? [];
@@ -68,21 +79,10 @@ class _PopularListState extends State<PopularList> {
                           child: Stack(
                             children: [
                               Positioned.fill(
-                                child: product.image.startsWith('http')
-                                    ? Image.network(
-                                        product.image,
-                                        fit: BoxFit.cover,
-                                        errorBuilder:
-                                            (context, error, stackTrace) =>
-                                                const Icon(Icons.broken_image),
-                                      )
-                                    : Image.asset(
-                                        product.image,
-                                        fit: BoxFit.cover,
-                                        errorBuilder:
-                                            (context, error, stackTrace) =>
-                                                const Icon(Icons.broken_image),
-                                      ),
+                                child: CustomImage(
+                                  imagePath: product.image,
+                                  fit: BoxFit.cover,
+                                ),
                               ),
                               Positioned(
                                 top: 4,

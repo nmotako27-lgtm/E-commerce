@@ -1,14 +1,14 @@
 import 'package:ecommerce_app/core/providers/app_provider.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:ecommerce_app/login_screen.dart';
-import 'package:ecommerce_app/widgets/bottom_nav_bar.dart';
 import 'package:device_preview/device_preview.dart';
 import 'package:ecommerce_app/firebase_options.dart';
+import 'package:ecommerce_app/core/services/product_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:ecommerce_app/features/splash/splash_screen.dart';
 
 void main() async {
   debugPrint("App main started...");
@@ -31,6 +31,10 @@ void main() async {
     );
     firebaseInitialized = true;
     debugPrint("Firebase initialized successfully.");
+
+    // Seed products if needed
+    final productService = ProductService();
+    await productService.seedProducts();
   } catch (e) {
     initError = e.toString();
     debugPrint("Firebase initialization error: $e");
@@ -61,10 +65,21 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final appProvider = Provider.of<AppProvider>(context);
+
     return MaterialApp(
       title: 'E-Commerce App',
       debugShowCheckedModeBanner: false,
-      locale: DevicePreview.locale(context),
+      locale: appProvider.locale,
+      supportedLocales: const [
+        Locale('en'),
+        Locale('ar'),
+      ],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       builder: (context, child) => DevicePreview.appBuilder(context, child),
       theme: ThemeData(
         scaffoldBackgroundColor: Colors.white,
@@ -76,28 +91,7 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
       ),
       home: firebaseInitialized
-          ? StreamBuilder<User?>(
-              stream: FirebaseAuth.instance.authStateChanges(),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Scaffold(
-                    body: Center(
-                      child:
-                          CircularProgressIndicator(color: Color(0xFF6055D8)),
-                    ),
-                  );
-                }
-                if (snapshot.hasError) {
-                  return Scaffold(
-                    body: Center(child: Text("Auth Error: ${snapshot.error}")),
-                  );
-                }
-                if (snapshot.hasData) {
-                  return const CustomBottomNavBar();
-                }
-                return const LoginScreen();
-              },
-            )
+          ? const SplashScreen()
           : Scaffold(
               body: Center(
                 child: Padding(

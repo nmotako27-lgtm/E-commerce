@@ -1,8 +1,12 @@
+import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ecommerce_app/core/providers/app_provider.dart';
+import 'package:ecommerce_app/core/services/supabase_service.dart';
 import 'package:ecommerce_app/widgets/bottom_nav_bar.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart'; // For kIsWeb
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -19,7 +23,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _passwordAgainController = TextEditingController();
   bool _obscurePassword = true;
   bool _isLoading = false;
-  String? _profileImagePath; // Mock for now
+  XFile? _selectedProfileImage;
 
   @override
   Widget build(BuildContext context) {
@@ -68,21 +72,28 @@ class _RegisterScreenState extends State<RegisterScreen> {
               const SizedBox(height: 32),
               // Profile Photo Selection
               GestureDetector(
-                onTap: () {
-                  setState(() {
-                    _profileImagePath =
-                        "https://www.w3schools.com/howto/img_avatar.png";
-                  });
+                onTap: () async {
+                  final picker = ImagePicker();
+                  final XFile? image =
+                      await picker.pickImage(source: ImageSource.gallery);
+                  if (image != null) {
+                    setState(() {
+                      _selectedProfileImage = image;
+                    });
+                  }
                 },
                 child: Stack(
                   children: [
                     CircleAvatar(
                       radius: 50,
                       backgroundColor: const Color(0xFFF8F7F7),
-                      backgroundImage: _profileImagePath != null
-                          ? NetworkImage(_profileImagePath!)
+                      backgroundImage: _selectedProfileImage != null
+                          ? (kIsWeb
+                              ? NetworkImage(_selectedProfileImage!.path)
+                              : FileImage(File(_selectedProfileImage!.path))
+                                  as ImageProvider)
                           : null,
-                      child: _profileImagePath == null
+                      child: _selectedProfileImage == null
                           ? const Icon(
                               Icons.person_outline,
                               size: 50,
@@ -161,7 +172,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           });
 
                           try {
-                            // 1. Create User in Firebase Auth
+                            // 1. Upload Profile Photo to Supabase if selected
+                            String photoUrl =
+                                "https://www.w3schools.com/howto/img_avatar.png";
+                            if (_selectedProfileImage != null) {
+                              final supabase = SupabaseService();
+                              final bytes =
+                                  await _selectedProfileImage!.readAsBytes();
+                              final uploadedUrl = await supabase.uploadAvatar(
+                                bytes,
+                                "temp_${DateTime.now().millisecondsSinceEpoch}", // Use temp ID or better UID later
+                              );
+                              if (uploadedUrl != null) {
+                                photoUrl = uploadedUrl;
+                              }
+                            }
+
+                            // 2. Create User in Firebase Auth
                             final UserCredential userCredential =
                                 await FirebaseAuth.instance
                                     .createUserWithEmailAndPassword(
@@ -171,7 +198,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                             final String uid = userCredential.user!.uid;
 
-                            // 2. Save Additional Info to Firestore
+                            // 3. Update UID for the photo if uploaded
+                            if (_selectedProfileImage != null &&
+                                !photoUrl.contains("w3schools")) {
+                              // Optional: Re-upload with proper UID for better organization
+                              // For now we use the temp one or accept it as is.
+                            }
+
+                            // 4. Update the user profile with the real data
+                            await userCredential.user!.updateDisplayName(_nameController.text.trim());
+                            await userCredential.user!.updatePhotoURL(photoUrl);
+
+                            // 5. Save Additional Info to Firestore
                             await FirebaseFirestore.instance
                                 .collection('users')
                                 .doc(uid)
@@ -179,13 +217,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   'uid': uid,
                                   'name': _nameController.text.trim(),
                                   'email': _emailController.text.trim(),
-                                  'photoUrl':
-                                      _profileImagePath ??
-                                      "https://www.w3schools.com/howto/img_avatar.png",
+                                  'photoUrl': photoUrl,
                                   'createdAt': FieldValue.serverTimestamp(),
                                 });
 
-                            // 3. Update local Provider State
+                            // 6. Update local Provider State
                             if (mounted) {
                               final appProvider = Provider.of<AppProvider>(
                                 context,
@@ -194,9 +230,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               appProvider.updateProfile(
                                 name: _nameController.text.trim(),
                                 email: _emailController.text.trim(),
-                                photo:
-                                    _profileImagePath ??
-                                    "https://www.w3schools.com/howto/img_avatar.png",
+                                photo: photoUrl,
                               );
 
                               Navigator.pushReplacement(

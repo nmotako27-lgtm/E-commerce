@@ -1,4 +1,7 @@
+import 'package:ecommerce_app/core/providers/app_provider.dart';
+import 'package:ecommerce_app/core/utils/localization.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class LanguagePage extends StatefulWidget {
   const LanguagePage({super.key});
@@ -8,24 +11,22 @@ class LanguagePage extends StatefulWidget {
 }
 
 class _LanguagePageState extends State<LanguagePage> {
-  String selectedLanguage = 'English';
-
   final List<Map<String, String>> languages = [
     {'name': 'English', 'code': 'en', 'flag': '🇺🇸'},
     {'name': 'Arabic', 'code': 'ar', 'flag': '🇪🇬'},
-    {'name': 'French', 'code': 'fr', 'flag': '🇫🇷'},
-    {'name': 'Spanish', 'code': 'es', 'flag': '🇪🇸'},
-    {'name': 'German', 'code': 'de', 'flag': '🇩🇪'},
   ];
 
   @override
   Widget build(BuildContext context) {
+    final appProvider = Provider.of<AppProvider>(context);
+    final currentLocaleCode = appProvider.locale.languageCode;
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text(
-          "Language",
-          style: TextStyle(fontWeight: FontWeight.bold),
+        title: Text(
+          S.of(context, 'language'),
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
         backgroundColor: Colors.white,
@@ -38,7 +39,7 @@ class _LanguagePageState extends State<LanguagePage> {
         separatorBuilder: (context, index) => const Divider(),
         itemBuilder: (context, index) {
           final lang = languages[index];
-          final isSelected = selectedLanguage == lang['name'];
+          final isSelected = currentLocaleCode == lang['code'];
           return ListTile(
             leading: Text(lang['flag']!, style: const TextStyle(fontSize: 24)),
             title: Text(
@@ -52,9 +53,9 @@ class _LanguagePageState extends State<LanguagePage> {
                 ? const Icon(Icons.check_circle, color: Color(0xFF6055D8))
                 : null,
             onTap: () {
-              setState(() => selectedLanguage = lang['name']!);
+              appProvider.setLocale(Locale(lang['code']!));
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text("Language changed to ${lang['name']}")),
+                SnackBar(content: Text("${S.of(context, 'language')} -> ${lang['name']}")),
               );
             },
           );
